@@ -27,8 +27,11 @@ interface AnalyticsEvent {
 }
 
 // Configuration
-const ANALYTICS_API_URL = process.env.EXPO_PUBLIC_ANALYTICS_API_URL || 'http://localhost:3000';
+const ANALYTICS_API_URL = process.env.EXPO_PUBLIC_ANALYTICS_API_URL || '';
 const SESSION_STORAGE_KEY = 'note_reading_session_id';
+
+// Analytics is disabled if no API URL is configured
+const ANALYTICS_ENABLED = !!ANALYTICS_API_URL;
 
 /**
  * Get or create session ID
@@ -48,7 +51,8 @@ function getSessionId(): string {
  * Send event to analytics API
  */
 async function sendEvent(event: Partial<AnalyticsEvent>): Promise<void> {
-  if (typeof window === 'undefined') return;
+  // Skip if analytics is disabled or running on server
+  if (!ANALYTICS_ENABLED || typeof window === 'undefined') return;
 
   const fullEvent: AnalyticsEvent = {
     sessionId: getSessionId(),
@@ -67,8 +71,10 @@ async function sendEvent(event: Partial<AnalyticsEvent>): Promise<void> {
       body: JSON.stringify(fullEvent),
     });
   } catch (error) {
-    console.warn('Failed to send analytics event:', error);
     // Fail silently - analytics should not break the app
+    if (process.env.NODE_ENV === 'development') {
+      console.warn('Failed to send analytics event:', error);
+    }
   }
 }
 

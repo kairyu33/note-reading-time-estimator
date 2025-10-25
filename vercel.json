@@ -9,5 +9,13 @@
       "source": "/(.*)",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "env": {
+    "EXPO_PUBLIC_ANALYTICS_API_URL": ""
+  },
+  "build": {
+    "env": {
+      "EXPO_PUBLIC_ANALYTICS_API_URL": "@analytics_api_url"
+    }
+  }
 }
